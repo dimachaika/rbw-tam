@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RBW — TAM Analysis · graph8</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --bg:        #0a0a0f;
+    --surface:   #111118;
+    --card:      #16161f;
+    --border:    #1e1e2e;
+    --border-hi: #2a2a3d;
+    --blue:      #4f8ef7;
+    --blue-dim:  #1e2e52;
+    --blue-glow: rgba(79,142,247,0.12);
+    --green:     #34d399;
+    --green-dim: #0d2e22;
+    --amber:     #f59e0b;
+    --amber-dim: #2a1f06;
+    --red:       #f87171;
+    --red-dim:   #2a0f0f;
+    --purple:    #a78bfa;
+    --purple-dim:#1e1535;
+    --text:      #e8e8f0;
+    --text-2:    #9090a8;
+    --text-3:    #5a5a72;
+    --mono:      'JetBrains Mono', monospace;
+    --sans:      'Inter', system-ui, sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,10,15,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    text-decoration: none;
+    letter-spacing: -0.02em;
+  }
+  .nav-brand span { color: var(--blue); }
+  .nav-logo {
+    width: 22px; height: 22px;
+    background: var(--blue);
+    border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .nav-meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 12px;
+    color: var(--text-3);
+    font-family: var(--mono);
+  }
+  .nav-meta .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    display: inline-block;
+    margin-right: 4px;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-family: var(--mono);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .badge-blue   { background: var(--blue-dim);   color: var(--blue);   border: 1px solid rgba(79,142,247,0.2); }
+  .badge-green  { background: var(--green-dim);  color: var(--green);  border: 1px solid rgba(52,211,153,0.2); }
+  .badge-amber  { background: var(--amber-dim);  color: var(--amber);  border: 1px solid rgba(245,158,11,0.2); }
+  .badge-purple { background: var(--purple-dim); color: var(--purple); border: 1px solid rgba(167,139,250,0.2); }
+  .badge-red    { background: var(--red-dim);    color: var(--red);    border: 1px solid rgba(248,113,113,0.2); }
+
+  /* ── LAYOUT ── */
+  .wrapper { max-width: 1100px; margin: 0 auto; padding: 0 32px; }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 72px 0 48px;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    color: var(--text-3);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 24px;
+    height: 1px;
+    background: var(--blue);
+  }
+  .hero h1 {
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    color: var(--text);
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: var(--blue);
+  }
+  .hero-sub {
+    font-size: 15px;
+    color: var(--text-2);
+    max-width: 580px;
+    margin-bottom: 32px;
+    line-height: 1.7;
+  }
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .hero-meta .sep { color: var(--border-hi); }
+
+  /* ── STAT STRIP ── */
+  .stat-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 48px 0;
+  }
+  .stat-cell {
+    background: var(--card);
+    padding: 24px 28px;
+    position: relative;
+  }
+  .stat-cell::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 28px; right: 28px;
+    height: 2px;
+    border-radius: 2px;
+  }
+  .stat-cell.blue::after   { background: var(--blue); }
+  .stat-cell.green::after  { background: var(--green); }
+  .stat-cell.amber::after  { background: var(--amber); }
+  .stat-cell.purple::after { background: var(--purple); }
+  .stat-num {
+    font-family: var(--mono);
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .stat-cell.blue   .stat-num { color: var(--blue); }
+  .stat-cell.green  .stat-num { color: var(--green); }
+  .stat-cell.amber  .stat-num { color: var(--amber); }
+  .stat-cell.purple .stat-num { color: var(--purple); }
+  .stat-label {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--text-3);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .stat-desc {
+    font-size: 12px;
+    color: var(--text-2);
+    line-height: 1.4;
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    padding: 56px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    gap: 16px;
+  }
+  .section-title-group {}
+  .section-eyebrow {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-bottom: 8px;
+  }
+  .section-title {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .section-desc {
+    font-size: 13px;
+    color: var(--text-2);
+    max-width: 540px;
+    margin-top: 8px;
+    line-height: 1.6;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-icon {
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .icon-blue   { background: var(--blue-dim);   }
+  .icon-green  { background: var(--green-dim);  }
+  .icon-amber  { background: var(--amber-dim);  }
+  .icon-purple { background: var(--purple-dim); }
+  .card-body { padding: 20px 24px; }
+
+  /* ── GRID LAYOUTS ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+  /* ── COHORT CARDS ── */
+  .cohort-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .cohort-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .cohort-card-header {
+    padding: 18px 22px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .cohort-num {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .cohort-num.blue   { background: var(--blue-dim);   color: var(--blue);   }
+  .cohort-num.green  { background: var(--green-dim);  color: var(--green);  }
+  .cohort-num.purple { background: var(--purple-dim); color: var(--purple); }
+  .cohort-card-title { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.3; }
+  .cohort-card-sub   { font-size: 11px; color: var(--text-3); font-family: var(--mono); margin-top: 2px; }
+  .cohort-card-body  { padding: 18px 22px; }
+
+  /* ── LISTS ── */
+  .item-list { display: flex; flex-direction: column; gap: 8px; }
+  .item-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 12.5px;
+    color: var(--text-2);
+    line-height: 1.5;
+  }
+  .item-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    margin-top: 7px;
+    flex-shrink: 0;
+  }
+  .dot-blue   { background: var(--blue); }
+  .dot-green  { background: var(--green); }
+  .dot-amber  { background: var(--amber); }
+  .dot-purple { background: var(--purple); }
+  .dot-red    { background: var(--red); }
+
+  strong.hi { color: var(--text); font-weight: 500; }
+
+  /* ── ROUTE PANEL ── */
+  .route-block {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 12px;
+  }
+  .route-block-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .route-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 3px 8px;
+    border-radius: 5px;
+    text-transform: uppercase;
+  }
+  .route-A { background: var(--blue-dim);   color: var(--blue);   border: 1px solid rgba(79,142,247,0.25); }
+  .route-B { background: var(--amber-dim);  color: var(--amber);  border: 1px solid rgba(245,158,11,0.25); }
+  .route-C { background: var(--green-dim);  color: var(--green);  border: 1px solid rgba(52,211,153,0.25); }
+  .route-label { font-size: 13px; font-weight: 600; color: var(--text); }
+  .route-desc  { font-size: 12px; color: var(--text-2); line-height: 1.6; }
+
+  /* ── SPEC TABLE ── */
+  .spec-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .spec-table tr { border-bottom: 1px solid var(--border); }
+  .spec-table tr:last-child { border-bottom: none; }
+  .spec-table td { padding: 10px 14px; vertical-align: top; line-height: 1.5; }
+  .spec-table td:first-child {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    width: 140px;
+    padding-right: 20px;
+  }
+  .spec-table td:last-child { color: var(--text-2); }
+  .spec-table .kw {
+    display: inline-block;
+    background: var(--surface);
+    border: 1px solid var(--border-hi);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--blue);
+    margin: 1px 2px 1px 0;
+  }
+  .spec-table .kw.neg { color: var(--red); }
+
+  /* ── GAP TABLE ── */
+  .gap-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .gap-table th {
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-hi);
+    background: var(--surface);
+  }
+  .gap-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    color: var(--text-2);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .gap-table tr:last-child td { border-bottom: none; }
+  .gap-table td:first-child { color: var(--text); font-weight: 500; font-size: 12px; white-space: nowrap; }
+  .num-blue   { font-family: var(--mono); font-weight: 600; color: var(--blue); }
+  .num-green  { font-family: var(--mono); font-weight: 600; color: var(--green); }
+  .num-amber  { font-family: var(--mono); font-weight: 600; color: var(--amber); }
+  .num-red    { font-family: var(--mono); font-weight: 600; color: var(--red); }
+
+  /* ── BUILD OPTIONS ── */
+  .option-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+  }
+  .option-card.recommended {
+    border-color: rgba(79,142,247,0.4);
+    box-shadow: 0 0 0 1px rgba(79,142,247,0.15), 0 8px 32px rgba(79,142,247,0.06);
+  }
+  .option-rec-badge {
+    position: absolute;
+    top: 16px; right: 16px;
+  }
+  .option-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .option-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-bottom: 6px;
+  }
+  .option-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+    letter-spacing: -0.01em;
+  }
+  .option-desc { font-size: 12px; color: var(--text-2); line-height: 1.6; }
+  .option-body { padding: 20px 24px; }
+  .option-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .metric-cell {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .metric-val {
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+  .metric-key {
+    font-size: 10px;
+    font-family: var(--mono);
+    color: var(--text-3);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* ── SIGNAL BLOCK ── */
+  .signal-block {
+    background: linear-gradient(135deg, var(--blue-dim) 0%, rgba(30,22,53,0.5) 100%);
+    border: 1px solid rgba(79,142,247,0.25);
+    border-radius: 12px;
+    padding: 24px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .signal-block::before {
+    content: '⚡';
+    position: absolute;
+    top: -8px; right: 20px;
+    font-size: 80px;
+    opacity: 0.06;
+    line-height: 1;
+  }
+  .signal-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--blue);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .signal-sub { font-size: 12px; color: var(--text-2); line-height: 1.6; margin-bottom: 16px; }
+
+  /* ── NEXT STEPS ── */
+  .steps-list { display: flex; flex-direction: column; gap: 0; }
+  .step-row {
+    display: flex;
+    gap: 16px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+  }
+  .step-row:last-child { border-bottom: none; }
+  .step-n {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border-hi);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-3);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .step-content {}
+  .step-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .step-desc  { font-size: 12px; color: var(--text-2); line-height: 1.6; }
+  .step-row:hover .step-n { background: var(--blue-dim); border-color: rgba(79,142,247,0.3); color: var(--blue); }
+
+  /* ── VERDICT BOX ── */
+  .verdict-box {
+    background: var(--surface);
+    border: 1px solid var(--border-hi);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .verdict-header {
+    background: var(--card);
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .verdict-grid {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 0;
+  }
+  .verdict-key {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 10px 16px 10px 24px;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    background: var(--card);
+    display: flex;
+    align-items: flex-start;
+    padding-top: 12px;
+  }
+  .verdict-val {
+    font-size: 12px;
+    color: var(--text-2);
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--border);
+    line-height: 1.6;
+  }
+  .verdict-key:last-of-type, .verdict-val:last-of-type { border-bottom: none; }
+
+  /* ── PERSONAS ── */
+  .persona-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .persona-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .persona-name { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .persona-role { font-size: 11px; color: var(--text-3); font-family: var(--mono); }
+  .persona-priority {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .p1 { background: rgba(79,142,247,0.15); color: var(--blue); }
+  .p2 { background: rgba(52,211,153,0.12); color: var(--green); }
+  .p3 { background: rgba(245,158,11,0.12); color: var(--amber); }
+  .persona-titles { display: flex; flex-wrap: wrap; gap: 4px; }
+  .title-chip {
+    font-size: 10px;
+    font-family: var(--mono);
+    background: var(--surface);
+    border: 1px solid var(--border-hi);
+    border-radius: 4px;
+    padding: 2px 7px;
+    color: var(--text-2);
+  }
+  .persona-desc { font-size: 12px; color: var(--text-2); line-height: 1.6; }
+
+  /* ── DISQ SECTION ── */
+  .disq-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .disq-row:last-child { border-bottom: none; }
+  .disq-x { color: var(--red); font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+  .disq-label { font-weight: 500; color: var(--text); margin-bottom: 2px; }
+  .disq-desc  { color: var(--text-2); line-height: 1.5; }
+
+  /* ── REFERENCE EXAMPLES ── */
+  .ex-row {
+    display: flex;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+  }
+  .ex-row:last-child { border-bottom: none; }
+  .ex-avatar {
+    width: 36px; height: 36px;
+    border-radius: 9px;
+    background: var(--blue-dim);
+    border: 1px solid rgba(79,142,247,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .ex-name  { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+  .ex-path  { font-size: 11px; color: var(--text-3); font-family: var(--mono); }
+  .ex-desc  { font-size: 12px; color: var(--text-2); margin-top: 4px; line-height: 1.5; }
+  .ex-arrow { color: var(--blue); font-size: 11px; }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 40px 0;
+    text-align: center;
+    color: var(--text-3);
+    font-size: 11px;
+    font-family: var(--mono);
+    letter-spacing: 0.04em;
+    border-top: 1px solid var(--border);
+  }
+  footer a { color: var(--blue); text-decoration: none; }
+
+  /* ── DIVIDER ── */
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .wrapper { padding: 0 16px; }
+    nav { padding: 0 16px; }
+    .stat-strip { grid-template-columns: 1fr 1fr; }
+    .cohort-grid, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .option-metrics { grid-template-columns: 1fr 1fr; }
+    .verdict-grid { grid-template-columns: 1fr; }
+    .verdict-key { border-right: none; border-bottom: 1px solid var(--border); }
+    .hero h1 { font-size: 28px; }
+    .nav-meta { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-brand" href="https://graph8.com" target="_blank">
+    <div class="nav-logo">g8</div>
+    graph<span>8</span>
+  </a>
+  <div class="nav-meta">
+    <span><span class="dot"></span>LIVE ANALYSIS</span>
+    <span>RBW · rbw.com</span>
+    <span>July 2026</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="wrapper">
+  <div class="hero">
+    <div class="hero-eyebrow">TAM Analysis · graph8 GTM Services</div>
+    <h1>RBW Decorative Lighting<br><em>Total Addressable Market</em></h1>
+    <p class="hero-sub">
+      Full market sizing, cohort routing, qualification spec, and build options — derived from the RBW kickoff call and ICP brief. Campaign ready in 2 weeks.
+    </p>
+    <div class="hero-meta">
+      <span class="badge badge-blue">Onboarding</span>
+      <span class="badge badge-green">3 Cohorts</span>
+      <span class="badge badge-amber">Nuanced Fit</span>
+      <span class="badge badge-purple">Signal-Gated Sub-Tier</span>
+    </div>
+  </div>
+
+  <!-- STAT STRIP -->
+  <div class="stat-strip">
+    <div class="stat-cell blue">
+      <div class="stat-label">Total Reachable TAM</div>
+      <div class="stat-num">4–6.5K</div>
+      <div class="stat-desc">Qualified contacts across all cohorts & tiers</div>
+    </div>
+    <div class="stat-cell green">
+      <div class="stat-label">Cohort 1 · Specifier Firms</div>
+      <div class="stat-num">3–5K</div>
+      <div class="stat-desc">Design/arch contacts at hospitality-focused studios</div>
+    </div>
+    <div class="stat-cell amber">
+      <div class="stat-label">Cohort 2 · Expanding Brands</div>
+      <div class="stat-num">600–1.5K</div>
+      <div class="stat-desc">In-house designers at multi-location rollout brands</div>
+    </div>
+    <div class="stat-cell purple">
+      <div class="stat-label">Signal-Gated Priority</div>
+      <div class="stat-num">50–200</div>
+      <div class="stat-desc">Job-change triggered ultra-priority contacts/month</div>
+    </div>
+  </div>
+
+  <!-- BINDING CONSTRAINT -->
+  <section>
+    <div class="section-header">
+      <div class="section-title-group">
+        <div class="section-eyebrow">Step 01 — Binding Constraint</div>
+        <div class="section-title">What makes a company a real fit</div>
+        <div class="section-desc">Not "does interior design" — the constraint that separates RBW's actual customer from same-industry noise.</div>
+      </div>
+      <span class="badge badge-amber">Nuanced Fit</span>
+    </div>
+
+    <div class="signal-block" style="margin-bottom:16px;">
+      <div class="signal-title">🎯 The Binding Constraint</div>
+      <div class="signal-sub" style="margin-bottom:0; font-size:14px; color: var(--text);">
+        "Specifies or procures decorative lighting for <strong>multi-location rollouts</strong>, where a consistent design concept repeats across 10+ locations, and the buyer values <strong>atmosphere and differentiation</strong> over commodity price."
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <div class="card-icon icon-green">✓</div>
+            In-Scope Signals
+          </div>
+          <span class="badge badge-green">Qualify</span>
+        </div>
+        <div class="card-body">
+          <div class="item-list">
+            <div class="item-row"><div class="item-dot dot-green"></div>Consistent bill of materials across locations — same fixture spec, location to location</div>
+            <div class="item-row"><div class="item-dot dot-green"></div>Design-conscious buyer: atmosphere, brand differentiation, guest experience are the language</div>
+            <div class="item-row"><div class="item-dot dot-green"></div>Multi-state presence or active expansion into 2+ states</div>
+            <div class="item-row"><div class="item-dot dot-green"></div>VC-backed (growth mandate, willing to spend on design) — not PE cost-cutting</div>
+            <div class="item-row"><div class="item-dot dot-green"></div>Hospitality-forward: fast casual, boutique hotels, experiential dining, upscale healthcare clinics</div>
+            <div class="item-row"><div class="item-dot dot-green"></div>Revenue potential $25K+ per engagement</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <div class="card-icon" style="background:var(--red-dim);">✕</div>
+            Disqualifiers
+          </div>
+          <span class="badge badge-red">Hard Exclude</span>
+        </div>
+        <div class="card-body">
+          <div class="disq-row">
+            <div class="disq-x">✕</div>
+            <div>
+              <div class="disq-label">Procurement-led companies</div>
+              <div class="disq-desc">Procurement team = lowest-price mindset. RBW is a design company, not a commodity supplier.</div>
+            </div>
+          </div>
+          <div class="disq-row">
+            <div class="disq-x">✕</div>
+            <div>
+              <div class="disq-label">One-off custom jobs (single location)</div>
+              <div class="disq-desc">High effort, low revenue, no repeatability. Not the national accounts play.</div>
+            </div>
+          </div>
+          <div class="disq-row">
+            <div class="disq-x">✕</div>
+            <div>
+              <div class="disq-label">Non-decorative lighting work</div>
+              <div class="disq-desc">Controls, above-ceiling, parking lot, exit signs — not RBW's category.</div>
+            </div>
+          </div>
+          <div class="disq-row">
+            <div class="disq-x">✕</div>
+            <div>
+              <div class="disq-label">Architecture firms — wrong specialty</div>
+              <div class="disq-desc">Landscaping, garages, civil/structural, pure residential — even if they call themselves "design."</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COHORTS -->
+  <section>
+    <div class="section-header">
+      <div class="section-title-group">
+        <div class="section-eyebrow">Step 02 — Cohort Definition</div>
+        <div class="section-title">Three cohorts, two routes</div>
+        <div class="section-desc">Routed separately because the binding constraint maps differently for specifier firms vs. expanding brands vs. the signal-gated priority tier.</div>
+      </div>
+    </div>
+
+    <div class="cohort-grid">
+      <!-- COHORT 1 -->
+      <div class="cohort-card">
+        <div class="cohort-card-header">
+          <div class="cohort-num blue">C1</div>
+          <div>
+            <div class="cohort-card-title">Design / Architecture Firms (Specifiers)</div>
+            <div class="cohort-card-sub">ROUTE: A-core + B-fallback + C-enrichment · "Always on"</div>
+          </div>
+        </div>
+        <div class="cohort-card-body">
+          <div class="item-list">
+            <div class="item-row"><div class="item-dot dot-blue"></div><strong class="hi">Who:</strong> Studios that specialize in multi-location hospitality / rollout interiors as their core practice</div>
+            <div class="item-row"><div class="item-dot dot-blue"></div><strong class="hi">Examples named by client:</strong> SUSE Design (Boston), Cedar Street Creative, Snøhetta hospitality group</div>
+            <div class="item-row"><div class="item-dot dot-blue"></div><strong class="hi">Large firms:</strong> Gensler, Arup, HOK — qualify to the hospitality/interior division only, not the whole firm</div>
+            <div class="item-row"><div class="item-dot dot-blue"></div><strong class="hi">No temporal signal needed</strong> — hospitality rollout work is always their business. Just qualify the type of work.</div>
+            <div class="item-row"><div class="item-dot dot-blue"></div><strong class="hi">Key qualifier:</strong> Does their portfolio actually include restaurant chains, boutique hotels, or multi-location buildouts?</div>
+          </div>
+          <div class="divider"></div>
+          <div class="route-block" style="margin-bottom:0; padding:14px 18px;">
+            <div class="route-block-header" style="margin-bottom:8px;">
+              <span class="route-tag route-A">Type A</span>
+              <span class="route-tag route-B">Type B</span>
+              <span class="route-tag route-C">Type C</span>
+              <span class="route-label" style="font-size:11px; color:var(--text-2);">Multi-route build</span>
+            </div>
+            <div class="route-desc">Industry field (Arch & Planning / Interior Design) + size filter gives Type A core. Per-row web read needed to confirm hospitality specialization (Type B fallback). Named lists (Hospitality Giants, BD+C Giants 400) anchor the top tier (Type C).</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COHORT 2 -->
+      <div class="cohort-card">
+        <div class="cohort-card-header">
+          <div class="cohort-num green">C2</div>
+          <div>
+            <div class="cohort-card-title">Expanding Multi-Location Brands — In-House</div>
+            <div class="cohort-card-sub">ROUTE: B-primary (mandatory) + C-enrichment · Signal-gated sub-tier</div>
+          </div>
+        </div>
+        <div class="cohort-card-body">
+          <div class="item-list">
+            <div class="item-row"><div class="item-dot dot-green"></div><strong class="hi">Sub-type A:</strong> In-house designer/creative director at a brand rolling out locations (the person is the unit)</div>
+            <div class="item-row"><div class="item-dot dot-green"></div><strong class="hi">Sub-type B:</strong> The expanding brand entity itself — restaurant chain, boutique hotel group, VC-backed healthcare clinic</div>
+            <div class="item-row"><div class="item-dot dot-green"></div><strong class="hi">Named examples:</strong> Cava, Seventh Street Burger, Wonder, Zarmanali pediatric clinics, LifeStance</div>
+            <div class="item-row"><div class="item-dot dot-green"></div><strong class="hi">Ideal profile:</strong> VC-backed, 10–500 locations, active expansion, design-led not procurement-led</div>
+            <div class="item-row"><div class="item-dot dot-green"></div><strong class="hi">No firmographic field</strong> reveals whether a company has in-house design authority — mandatory per-row read</div>
+          </div>
+          <div class="divider"></div>
+          <div class="route-block" style="margin-bottom:0; padding:14px 18px;">
+            <div class="route-block-header" style="margin-bottom:8px;">
+              <span class="route-tag route-B">Type B</span>
+              <span class="route-tag route-C">Type C</span>
+              <span class="route-label" style="font-size:11px; color:var(--text-2);">B-primary, C-enrichment</span>
+            </div>
+            <div class="route-desc">No industry field tells you a restaurant chain has an in-house design team. Title search against non-design-industry companies. Technomic Future 50 + Restaurant Business expansion lists as named brand anchors (Type C).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIGNAL-GATED -->
+    <div class="signal-block">
+      <div class="signal-title">⚡ Signal-Gated Priority Tier — "Ding Ding Ding" Sub-List</div>
+      <div class="signal-sub">
+        Sam's key insight from the kickoff: <strong style="color:var(--text);">a designer who previously worked at an architecture/design firm and recently moved in-house to a non-design company</strong> (restaurant chain, hotel group, healthcare brand) is the highest-value signal. This person remembers RBW from their agency days, is now building supplier relationships from scratch, and is about to roll out a lot of locations.
+      </div>
+      <div class="grid-3">
+        <div class="metric-cell">
+          <div class="metric-val" style="color:var(--purple);">50–200</div>
+          <div class="metric-key">Contacts/month refresh</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-val" style="color:var(--purple);">~90%</div>
+          <div class="metric-key">Precision</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-val" style="color:var(--purple);">job_change</div>
+          <div class="metric-key">Data source</div>
+        </div>
+      </div>
+      <div style="margin-top:14px;">
+        <div class="item-list">
+          <div class="item-row"><div class="item-dot dot-purple"></div>Lookback window: last 6–12 months · job_change_events filtered to title (Creative/Design Director, Interior Designer) + company industry NOT architecture/design</div>
+          <div class="item-row"><div class="item-dot dot-purple"></div>Contact them early — they're actively building vendor relationships for a rollout they haven't started yet</div>
+          <div class="item-row"><div class="item-dot dot-purple"></div>Gets LinkedIn + email combo sequence, most personalized copy, highest-priority SDR attention</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PERSONAS -->
+  <section>
+    <div class="section-header">
+      <div class="section-title-group">
+        <div class="section-eyebrow">Step 03 — Target Personas</div>
+        <div class="section-title">Who to reach within the target companies</div>
+        <div class="section-desc">The qualifying unit is the individual, not just the company. Confirmed by Bill and Sam in the kickoff call.</div>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:24px;">
+      <div class="persona-card">
+        <div class="persona-header">
+          <div>
+            <div class="persona-name">Firm Leadership / Partners</div>
+            <div class="persona-role">C1 · Specifier Firms</div>
+          </div>
+          <div class="persona-priority p1">Tier 1</div>
+        </div>
+        <div class="persona-titles">
+          <span class="title-chip">Principal</span>
+          <span class="title-chip">Partner</span>
+          <span class="title-chip">Founding Partner</span>
+          <span class="title-chip">Associate Principal</span>
+        </div>
+        <div class="persona-desc">Decision-makers and specifiers at boutique hospitality-focused studios. They know exactly what they're buying and why. High seniority = high conversion when timing is right.</div>
+      </div>
+
+      <div class="persona-card">
+        <div class="persona-header">
+          <div>
+            <div class="persona-name">Design Directors / Studio Directors</div>
+            <div class="persona-role">C1 + C2 · Both cohorts</div>
+          </div>
+          <div class="persona-priority p1">Tier 1</div>
+        </div>
+        <div class="persona-titles">
+          <span class="title-chip">Design Director</span>
+          <span class="title-chip">Studio Director</span>
+          <span class="title-chip">Director of Interior Design</span>
+          <span class="title-chip">Creative Director</span>
+        </div>
+        <div class="persona-desc">The "ding ding ding" profile from Sam: architecture-firm alum who crossed to in-house at a brand. Also the primary specifier at mid-to-large design studios. Highest priority across both cohorts.</div>
+      </div>
+
+      <div class="persona-card">
+        <div class="persona-header">
+          <div>
+            <div class="persona-name">Senior Designers / Designers</div>
+            <div class="persona-role">C1 · Specifier Firms</div>
+          </div>
+          <div class="persona-priority p2">Tier 2</div>
+        </div>
+        <div class="persona-titles">
+          <span class="title-chip">Senior Interior Designer</span>
+          <span class="title-chip">Interior Designer</span>
+          <span class="title-chip">Associate</span>
+        </div>
+        <div class="persona-desc">Executes the spec decisions within larger firms. Worth targeting at Gensler/HOK-level firms where the Director may be harder to reach — designers often have more autonomy on fixture specs.</div>
+      </div>
+    </div>
+
+    <!-- REAL EXAMPLES FROM CALL -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <div class="card-icon icon-blue">👤</div>
+          Reference Profiles — Named in Kickoff Call
+        </div>
+        <span class="badge badge-blue">Use as lookalike anchors</span>
+      </div>
+      <div class="card-body">
+        <div class="ex-row">
+          <div class="ex-avatar">👤</div>
+          <div>
+            <div class="ex-name">Jeffrey (example — name confirmed by Bill)</div>
+            <div class="ex-path">Snøhetta (architecture firm, 12+ years) <span class="ex-arrow">→</span> Design lead at Seventh Street Burger</div>
+            <div class="ex-desc">The original "ding ding ding" case. Remembered RBW from his agency days, immediately specified their product when building out the burger chain's rollout. Architecture alum → in-house brand = the ideal signal.</div>
+          </div>
+        </div>
+        <div class="ex-row">
+          <div class="ex-avatar">👤</div>
+          <div>
+            <div class="ex-name">Leslie (Creative Director, two placements)</div>
+            <div class="ex-path">Architecture/design career <span class="ex-arrow">→</span> Creative Director at LifeStance <span class="ex-arrow">→</span> Zarmanali</div>
+            <div class="ex-desc">Has done two RBW projects across different brands. Followed the design-conscious healthcare clinic model. Proof the healthcare vertical is real — VC-backed, fast-rolling clinic chains care about environment design.</div>
+          </div>
+        </div>
+        <div class="ex-row">
+          <div class="ex-avatar">👤</div>
+          <div>
+            <div class="ex-name">Third designer (Wonder)</div>
+            <div class="ex-path">Cedar Street Creative (specifier firm) <span class="ex-arrow">→</span> Hired by Wonder (restaurant chain)</div>
+            <div class="ex-desc">Cedar Street Creative was her firm — she crossed over to Wonder when the chain went into aggressive VC-backed rollout mode. Classic firm-to-brand career move = exactly what the signal-gated sub-list is built to catch.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ANCHOR + SOURCE -->
+  <section>
+    <div class="section-header">
+      <div class="section-title-group">
+        <div class="section-eyebrow">Step 04 — Anchor + Source</div>
+        <div class="section-title">Top-down ceiling vs. bottom-up floor</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:16px;">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <div class="card-icon icon-blue">📊</div>
+            Cohort 1 — Top-Down Anchor
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="item-list">
+            <div class="item-row"><div class="item-dot dot-blue"></div><strong class="hi">17,475</strong> total interior design firms in the US (2025, IBIS/Homes.com industry data)</div>
+            <div class="item-row"><div class="item-dot dot-blue"></div><strong class="hi">128,509</strong> interior design professionals total — broad universe</div>
+            <div class="item-row"><div class="item-dot dot-blue"></div><strong class="hi">~800–1,200 firms</strong> estimated to have meaningful hospitality/rollout interior practice</div>
+            <div class="item-row"><div class="item-dot dot-blue"></div><strong class="hi">Interior Design Hospitality Giants</strong> (annual list) — ~120 named, pre-qualified firms · Type C anchor</div>
+            <div class="item-row"><div class="item-dot dot-blue"></div><strong class="hi">BD+C Giants 400 Hospitality</strong> — 120 firms ranked by hospitality facility architecture revenue · Type C anchor</div>
+            <div class="item-row"><div class="item-dot dot-blue"></div>Together these two lists name ~150–200 qualified firms at the top of the universe</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <div class="card-icon icon-green">📈</div>
+            Cohort 2 — Top-Down Anchor
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="item-list">
+            <div class="item-row"><div class="item-dot dot-green"></div><strong class="hi">~300–500 brands</strong> in the sweet spot: design-conscious, 10–500 locations, active expansion, not commodity QSR</div>
+            <div class="item-row"><div class="item-dot dot-green"></div><strong class="hi">Technomic Future 50</strong> — fastest-growing small chains not yet in Top 500 · annual ranked list</div>
+            <div class="item-row"><div class="item-dot dot-green"></div><strong class="hi">Restaurant Business fastest-growing</strong> lists + Food Republic/Tasting Table annual coverage</div>
+            <div class="item-row"><div class="item-dot dot-green"></div><strong class="hi">Crunchbase</strong> — VC-backed hospitality & healthcare companies with recent funding rounds</div>
+            <div class="item-row"><div class="item-dot dot-green"></div>Bill confirmed: fast casual (Cava-type), boutique hotels, experiential dining, and design-led healthcare clinics (Zarmanali, LifeStance model) are all in scope</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAP TABLE -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <div class="card-icon icon-amber">⚡</div>
+          Gap Analysis — Where the opportunity lives
+        </div>
+      </div>
+      <div class="card-body" style="padding:0; overflow:auto;">
+        <table class="gap-table">
+          <thead>
+            <tr>
+              <th>Dimension</th>
+              <th>Cohort 1 · Specifier Firms</th>
+              <th>Cohort 2 · Expanding Brands</th>
+              <th>Signal-Gated</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Top-down ceiling</td>
+              <td><span class="num-blue">800–1,200 firms</span></td>
+              <td><span class="num-green">300–500 brands</span></td>
+              <td><span class="num-purple">Continuous flow</span></td>
+            </tr>
+            <tr>
+              <td>Contact ceiling</td>
+              <td><span class="num-blue">3,000–5,000</span></td>
+              <td><span class="num-green">600–1,500</span></td>
+              <td><span class="num-purple">50–200/mo</span></td>
+            </tr>
+            <tr>
+              <td>DB reachable today</td>
+              <td><span class="num-blue">2,000–3,500</span></td>
+              <td><span class="num-green">300–600</span></td>
+              <td><span class="num-purple">job_change query</span></td>
+            </tr>
+            <tr>
+              <td>Gap size</td>
+              <td><span class="num-amber">~1,000–2,000</span></td>
+              <td><span class="num-amber">~300–900</span></td>
+              <td>— fully captured by query</td>
+            </tr>
+            <tr>
+              <td>Where gap lives</td>
+              <td>Boutique studios &lt;10 employees with thin DB coverage; div-level contacts inside large firms (Gensler hospitality team ≠ Gensler as a company)</td>
+              <td>VC-backed brands too new for DB coverage; in-house designers at brands not tagged "design" industry</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td>Gap fix</td>
+              <td>Interior Design Hospitality Giants + BD+C Giants 400 as Type C enrichment; division-level title filter for large firms</td>
+              <td>Technomic/Restaurant Business named lists + Crunchbase VC-backed + mashup job_change_events</td>
+              <td>mashup job_change_events, 6–12 month lookback, monthly refresh</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUALIFICATION SPEC -->
+  <section>
+    <div class="section-header">
+      <div class="section-title-group">
+        <div class="section-eyebrow">Step 05 — Qualification Spec</div>
+        <div class="section-title">Filters, keywords, and exclusions</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- COHORT 1 SPEC -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <div class="card-icon icon-blue">C1</div>
+            Cohort 1 · Specifier Firms
+          </div>
+          <span class="badge badge-blue">A-core + B-fallback</span>
+        </div>
+        <div class="card-body" style="padding:0; overflow:auto;">
+          <table class="spec-table">
+            <tr>
+              <td>GEO</td>
+              <td>United States · all regions</td>
+            </tr>
+            <tr>
+              <td>SIZE</td>
+              <td>5–200 employees (boutique to mid-size) · 200–5,000 for divisions within large firms</td>
+            </tr>
+            <tr>
+              <td>INDUSTRY</td>
+              <td>Architecture &amp; Planning · Interior Design · Commercial Real Estate</td>
+            </tr>
+            <tr>
+              <td>POSITIVE KW</td>
+              <td>
+                <span class="kw">hospitality design</span>
+                <span class="kw">restaurant design</span>
+                <span class="kw">hotel interior</span>
+                <span class="kw">multi-location</span>
+                <span class="kw">brand rollout</span>
+                <span class="kw">chain rollout</span>
+                <span class="kw">fast casual</span>
+                <span class="kw">boutique hotel</span>
+                <span class="kw">FF&amp;E</span>
+                <span class="kw">fixture specification</span>
+                <span class="kw">decorative lighting</span>
+                <span class="kw">lighting specification</span>
+              </td>
+            </tr>
+            <tr>
+              <td>NEGATIVE KW</td>
+              <td>
+                <span class="kw neg">residential only</span>
+                <span class="kw neg">landscaping</span>
+                <span class="kw neg">parking</span>
+                <span class="kw neg">civil engineering</span>
+                <span class="kw neg">infrastructure</span>
+                <span class="kw neg">structural</span>
+                <span class="kw neg">MEP</span>
+              </td>
+            </tr>
+            <tr>
+              <td>EXCLUSIONS</td>
+              <td>Staffing/recruiting firms · pure residential studios · real estate brokerages · firms whose portfolio shows no hospitality or rollout work</td>
+            </tr>
+            <tr>
+              <td>TITLES</td>
+              <td>Principal · Partner · Founding Partner · Design Director · Studio Director · Director of Interior Design · Senior Interior Designer · Interior Designer · Associate Principal · Creative Director</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- COHORT 2 SPEC -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <div class="card-icon icon-green">C2</div>
+            Cohort 2 · Expanding Brands
+          </div>
+          <span class="badge badge-amber">B-primary (mandatory)</span>
+        </div>
+        <div class="card-body" style="padding:0; overflow:auto;">
+          <table class="spec-table">
+            <tr>
+              <td>GEO</td>
+              <td>United States · prioritize SE, Northeast, Southwest per expansion data</td>
+            </tr>
+            <tr>
+              <td>COMPANY TYPE</td>
+              <td>Restaurant chains · boutique hotel groups · fast casual · experiential retail · VC-backed healthcare clinic chains (NOT: Blue-chip QSR commodity players)</td>
+            </tr>
+            <tr>
+              <td>SIZE</td>
+              <td>50–5,000 employees · 10–500 locations</td>
+            </tr>
+            <tr>
+              <td>POSITIVE KW</td>
+              <td>
+                <span class="kw">opening locations</span>
+                <span class="kw">expansion</span>
+                <span class="kw">multi-unit</span>
+                <span class="kw">franchise growth</span>
+                <span class="kw">design-led</span>
+                <span class="kw">atmosphere</span>
+                <span class="kw">brand experience</span>
+                <span class="kw">interior concept</span>
+                <span class="kw">rollout</span>
+                <span class="kw">new markets</span>
+              </td>
+            </tr>
+            <tr>
+              <td>NEGATIVE KW</td>
+              <td>
+                <span class="kw neg">procurement</span>
+                <span class="kw neg">cost reduction</span>
+                <span class="kw neg">commodity</span>
+                <span class="kw neg">value chain</span>
+              </td>
+            </tr>
+            <tr>
+              <td>SIGNAL GATE</td>
+              <td>Recent job change: designer/creative director moved from architecture/design firm to non-design-industry company within last 6–12 months · mashup job_change_events</td>
+            </tr>
+            <tr>
+              <td>EXCLUSIONS</td>
+              <td>Procurement-led chains with no design team signal · single-location independents · staffing firms · PE-backed cost-cutting plays</td>
+            </tr>
+            <tr>
+              <td>TITLES</td>
+              <td>Creative Director · Design Director · Director of Interior Design · VP Design · Head of Design · In-House Designer · Senior Interior Designer [at non-design-industry companies]</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUILD OPTIONS -->
+  <section>
+    <div class="section-header">
+      <div class="section-title-group">
+        <div class="section-eyebrow">Step 06 — Build Options</div>
+        <div class="section-title">Three tiers, sequenced for launch</div>
+        <div class="section-desc">Not mutually exclusive — these run in parallel. Option A fills the email-only tier while B builds the LinkedIn tier and C refreshes monthly.</div>
+      </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:16px;">
+
+      <!-- OPTION A -->
+      <div class="option-card recommended">
+        <div class="option-rec-badge"><span class="badge badge-blue">Start Here</span></div>
+        <div class="option-header">
+          <div class="option-label">Option A · Rule-Based Core</div>
+          <div class="option-title">Broad email-only tier — launch in parallel</div>
+          <div class="option-desc">Graph8 company + contact search: architecture/interior design industry + US + 5–200 employees + title filters for Cohort 1. Second pass: title search (Creative Director / Design Director) against restaurant/hospitality industry companies for Cohort 2. Gets the email-only sequence running while the anchor list is being built.</div>
+        </div>
+        <div class="option-body">
+          <div class="option-metrics">
+            <div class="metric-cell">
+              <div class="metric-val">2,500–4,000</div>
+              <div class="metric-key">Combined yield</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-val">55–65%</div>
+              <div class="metric-key">Precision (no verify)</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-val">$30–60</div>
+              <div class="metric-key">Est. cost</div>
+            </div>
+          </div>
+          <div class="item-list">
+            <div class="item-row"><div class="item-dot dot-blue"></div>Fast to build — uses Graph8 DB filters directly, no external sources required</div>
+            <div class="item-row"><div class="item-dot dot-blue"></div>Email-only sequence only — saves LinkedIn capacity for the high-precision anchor list</div>
+            <div class="item-row"><div class="item-dot dot-blue"></div>Precision improves after tighten loop — sample 50, audit FP rate, patch spec, loop</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- OPTION B -->
+      <div class="option-card recommended">
+        <div class="option-rec-badge"><span class="badge badge-green">High Priority</span></div>
+        <div class="option-header">
+          <div class="option-label">Option B · Type C Anchor-First</div>
+          <div class="option-title">Named-firm anchor — LinkedIn + email top tier</div>
+          <div class="option-desc">Pull Interior Design Hospitality Giants + BD+C Giants 400 as named firm anchors for Cohort 1. Source contacts at these ~150–200 firms via Graph8 contact search filtered to firm domain. For Cohort 2, pull Technomic Future 50 + Restaurant Business expansion lists as named brand anchors. This list is small, very high precision, and gets both LinkedIn and email treatment.</div>
+        </div>
+        <div class="option-body">
+          <div class="option-metrics">
+            <div class="metric-cell">
+              <div class="metric-val">800–1,500</div>
+              <div class="metric-key">Combined yield</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-val">85–90%</div>
+              <div class="metric-key">Precision</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-val">$50–150</div>
+              <div class="metric-key">Est. cost + sourcing</div>
+            </div>
+          </div>
+          <div class="item-list">
+            <div class="item-row"><div class="item-dot dot-green"></div>Pre-qualified firms from named industry lists — hospitality specialization is already confirmed</div>
+            <div class="item-row"><div class="item-dot dot-green"></div>Gets LinkedIn + email combo sequence — top-tier cadence: connection request → email → LinkedIn follow-up</div>
+            <div class="item-row"><div class="item-dot dot-green"></div>Sending from Bill + Charles on LinkedIn; email domains send from Bill alias across multiple lookalike domains</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- OPTION C -->
+      <div class="option-card">
+        <div class="option-header">
+          <div class="option-label">Option C · Signal-Gated (Monthly Refresh)</div>
+          <div class="option-title">Job-change triggered ultra-priority list</div>
+          <div class="option-desc">Use mashup job_change_events to identify designers who recently moved from an architecture/design firm to a non-design-industry company in the last 6–12 months. This is Sam's "ding ding ding" list. These contacts get the most personalized copy — we know their career trajectory, their likely supplier relationships, and what they need right now. Refreshes monthly.</div>
+        </div>
+        <div class="option-body">
+          <div class="option-metrics">
+            <div class="metric-cell">
+              <div class="metric-val">50–200/mo</div>
+              <div class="metric-key">Monthly yield</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-val">~90%+</div>
+              <div class="metric-key">Precision</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-val">$20–50/mo</div>
+              <div class="metric-key">Refresh cost</div>
+            </div>
+          </div>
+          <div class="item-list">
+            <div class="item-row"><div class="item-dot dot-purple"></div>Highest-intent contacts in the entire TAM — catch them in the first 30–90 days at the new role</div>
+            <div class="item-row"><div class="item-dot dot-purple"></div>Personalization hook: "I saw you moved from [firm] to [brand] — here's how we've supported that kind of rollout before"</div>
+            <div class="item-row"><div class="item-dot dot-purple"></div>Dynamic — new contacts enter every month as more designers cross over from agencies to brands</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- VALUE PROP -->
+  <section>
+    <div class="section-header">
+      <div class="section-title-group">
+        <div class="section-eyebrow">Campaign Context — Value Proposition</div>
+        <div class="section-title">RBW's pitch, straight from the kickoff</div>
+        <div class="section-desc">Direct from Bill and Sam. Use these in copy — don't fabricate new angles.</div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><div class="card-icon icon-blue">💡</div>Core Positioning</div>
+        </div>
+        <div class="card-body">
+          <div class="item-list">
+            <div class="item-row"><div class="item-dot dot-blue"></div>"We don't sell light fixtures — we sell <strong class="hi">the experience of living and working under our light fixtures.</strong>"</div>
+            <div class="item-row"><div class="item-dot dot-blue"></div>Design company, not a commodity company. If the buyer has a procurement team looking for lowest price, that's a hard disqualifier.</div>
+            <div class="item-row"><div class="item-dot dot-blue"></div>Certified <strong class="hi">B Corp</strong> — resonates with design-conscious, values-aligned buyers</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><div class="card-icon icon-green">🏆</div>USPs</div>
+        </div>
+        <div class="card-body">
+          <div class="item-list">
+            <div class="item-row"><div class="item-dot dot-green"></div><strong class="hi">99% on-time delivery</strong></div>
+            <div class="item-row"><div class="item-dot dot-green"></div><strong class="hi">Custom capability</strong> — special powder coating, from-scratch chandeliers (Zarmanali case), bespoke designs at rollout scale</div>
+            <div class="item-row"><div class="item-dot dot-green"></div><strong class="hi">Direct from manufacturer</strong> — no middlemen</div>
+            <div class="item-row"><div class="item-dot dot-green"></div>Based in Kingston, NY — domestic, fast, reliable</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><div class="card-icon icon-amber">📋</div>Proof Points (Named)</div>
+        </div>
+        <div class="card-body">
+          <div class="item-list">
+            <div class="item-row"><div class="item-dot dot-amber"></div>Starbucks (roastery / special builds)</div>
+            <div class="item-row"><div class="item-dot dot-amber"></div>Panera Bread</div>
+            <div class="item-row"><div class="item-dot dot-amber"></div>Cava</div>
+            <div class="item-row"><div class="item-dot dot-amber"></div>Seventh Street Burger (NY chain)</div>
+            <div class="item-row"><div class="item-dot dot-amber"></div>Wonder (fast-growing restaurant chain)</div>
+            <div class="item-row"><div class="item-dot dot-amber"></div>Zarmanali (pediatric clinic chain)</div>
+            <div class="item-row"><div class="item-dot dot-amber"></div>LifeStance (healthcare rollout)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SENDING SETUP -->
+  <section>
+    <div class="section-header">
+      <div class="section-title-group">
+        <div class="section-eyebrow">Technical Setup — Confirmed in Kickoff</div>
+        <div class="section-title">Sending infrastructure</div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><div class="card-icon icon-blue">📧</div>Email Setup</div>
+        </div>
+        <div class="card-body">
+          <div class="item-list">
+            <div class="item-row"><div class="item-dot dot-blue"></div><strong class="hi">Lookalike domains</strong> — protect main rbw.com domain. Options: rbwlighting, rbw-lights, lightingrbw, etc. Dima to send list for approval same day as kickoff.</div>
+            <div class="item-row"><div class="item-dot dot-blue"></div><strong class="hi">Senders:</strong> Bill (confirmed) + Charles (managing partner — to confirm). Email responses go to Graph8 inbox, not their real inboxes.</div>
+            <div class="item-row"><div class="item-dot dot-blue"></div><strong class="hi">2-week warmup required</strong> from domain purchase. Buy domains immediately — this is the critical path.</div>
+            <div class="item-row"><div class="item-dot dot-blue"></div>50 emails/day cap per mailbox · scale with multiple domains for volume</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><div class="card-icon icon-green">🔗</div>LinkedIn Setup</div>
+        </div>
+        <div class="card-body">
+          <div class="item-list">
+            <div class="item-row"><div class="item-dot dot-green"></div><strong class="hi">Accounts:</strong> Bill (confirmed) + ideally Charles (discuss). HeyReach integration via Graph8.</div>
+            <div class="item-row"><div class="item-dot dot-green"></div><strong class="hi">Top-tier leads:</strong> LinkedIn + email combo. Connection request → email → LinkedIn follow-up message → email follow-up.</div>
+            <div class="item-row"><div class="item-dot dot-green"></div><strong class="hi">Second-tier leads:</strong> Email only. LinkedIn is capped — can't connect to 100/day.</div>
+            <div class="item-row"><div class="item-dot dot-green"></div>If Bill gets replies on LinkedIn, Graph8 team sees and books — Charles won't see it unless someone Googles and finds his real email.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:16px;" class="card">
+      <div class="card-header">
+        <div class="card-title"><div class="card-icon icon-amber">⚙️</div>Website Tracking · JavaScript Snippet</div>
+        <span class="badge badge-amber">Action required</span>
+      </div>
+      <div class="card-body">
+        <div class="item-list">
+          <div class="item-row"><div class="item-dot dot-amber"></div>Graph8 tracking JS to be installed on rbw.com — identifies anonymous site visitors and resolves to person + company</div>
+          <div class="item-row"><div class="item-dot dot-amber"></div>Campaign emails (starting from email 2, not email 1) include a link to the site — this triggers automatic identification of the specific person who clicked</div>
+          <div class="item-row"><div class="item-dot dot-amber"></div>Enables nurture workflows: if they clicked but didn't reply, auto follow-up sequence</div>
+          <div class="item-row"><div class="item-dot dot-amber"></div>Also captures organic visitors not from the campaign — feeds as additional leads to Bill/team</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEXT STEPS -->
+  <section>
+    <div class="section-header">
+      <div class="section-title-group">
+        <div class="section-eyebrow">Execution — Next Steps</div>
+        <div class="section-title">What happens now, in order</div>
+      </div>
+      <span class="badge badge-blue">2-week launch window</span>
+    </div>
+
+    <div class="card">
+      <div class="card-body" style="padding:8px 24px;">
+        <div class="steps-list">
+          <div class="step-row">
+            <div class="step-n">01</div>
+            <div class="step-content">
+              <div class="step-title">Domains — buy today (critical path)</div>
+              <div class="step-desc">Dima sends list of lookalike domain options (rbwlighting, rbw-lights, lightingrbw, etc.) to Bill/Sam for same-day approval. Buy immediately — 2-week warmup starts on purchase date. This is the only hard blocker for launch timing.</div>
+            </div>
+          </div>
+          <div class="step-row">
+            <div class="step-n">02</div>
+            <div class="step-content">
+              <div class="step-title">Confirm senders (Bill confirmed, Charles TBD)</div>
+              <div class="step-desc">Bill is confirmed for email and LinkedIn. Sam to check with Charles on LinkedIn participation. Decide this week — mailbox setup depends on who's sending. Note: Charles won't see email replies (they go to Graph8 inbox), but will see LinkedIn messages if he's connected.</div>
+            </div>
+          </div>
+          <div class="step-row">
+            <div class="step-n">03</div>
+            <div class="step-content">
+              <div class="step-title">Pull Option B anchor list (Interior Design Giants + BD+C Giants 400)</div>
+              <div class="step-desc">Source the ~150–200 named hospitality design firms from these two ranked lists. Resolve to Graph8 contact records filtered to target titles. This becomes the top-tier LinkedIn + email sequence list.</div>
+            </div>
+          </div>
+          <div class="step-row">
+            <div class="step-n">04</div>
+            <div class="step-content">
+              <div class="step-title">Run Option A rule-based search in Graph8</div>
+              <div class="step-desc">Architecture & Planning / Interior Design industry + US + title filters for Cohort 1. Title search (Creative/Design Director) at restaurant/hospitality companies for Cohort 2. Generates the broader email-only tier in parallel.</div>
+            </div>
+          </div>
+          <div class="step-row">
+            <div class="step-n">05</div>
+            <div class="step-content">
+              <div class="step-title">Run mashup job_change_events for signal-gated sub-list</div>
+              <div class="step-desc">Query: title = (Creative Director / Design Director / Interior Designer) + from_industry = Architecture/Design + to_industry ≠ Architecture/Design + changed_in_last = 6–12 months. First pull is one-time; set up monthly refresh thereafter.</div>
+            </div>
+          </div>
+          <div class="step-row">
+            <div class="step-n">06</div>
+            <div class="step-content">
+              <div class="step-title">Client sends: landing page, copy examples, LinkedIn profiles (3), firm list</div>
+              <div class="step-desc">Sam to send landing page link (testing site) + managing partner's tone example + the three LinkedIn profiles Bill walked through + firm names they've worked with. Goes into Google Drive folder (Dima to set up).</div>
+            </div>
+          </div>
+          <div class="step-row">
+            <div class="step-n">07</div>
+            <div class="step-content">
+              <div class="step-title">Install website tracking snippet on rbw.com</div>
+              <div class="step-desc">Dima sends JS snippet to Sam/Bill. Gets placed on rbw.com. Enables visitor identification, click tracking from campaign emails (starting email 2+), and nurture trigger workflows.</div>
+            </div>
+          </div>
+          <div class="step-row">
+            <div class="step-n">08</div>
+            <div class="step-content">
+              <div class="step-title">Week 2 check-in — review TAM landscape + draft messaging</div>
+              <div class="step-desc">Same time next week: present the target companies/profiles landscape, sample messaging draft for both cohorts. Client reviews. Use the remaining warmup time to refine copy before first sends. Launch follows immediately after warmup completes.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VERDICT -->
+  <section style="border-bottom:none; padding-bottom:0;">
+    <div class="section-header">
+      <div class="section-title-group">
+        <div class="section-eyebrow">TAM Verdict Object</div>
+        <div class="section-title">Summary — machine-readable</div>
+      </div>
+    </div>
+
+    <div class="verdict-box">
+      <div class="verdict-header">
+        <span>TAM · RBW · rbw.com · graph8 GTM Services · July 2026</span>
+        <span class="badge badge-green">Complete</span>
+      </div>
+      <div class="verdict-grid">
+        <div class="verdict-key">route</div>
+        <div class="verdict-val">
+          C1: <span class="num-blue">A-core + B-fallback + C-enrichment</span> ·
+          C2A (in-house designer): <span class="num-green">B-primary + signal-gated (job_change)</span> ·
+          C2B (brand entity): <span class="num-green">B-core + C-enrichment</span>
+        </div>
+
+        <div class="verdict-key">binding_constraint</div>
+        <div class="verdict-val">"Specifies or procures decorative lighting for multi-location rollouts where a consistent design concept repeats across 10+ locations, and the buyer values atmosphere and differentiation over commodity price."</div>
+
+        <div class="verdict-key">nuance_tier</div>
+        <div class="verdict-val">Nuanced (relational fit) + Signal-gated sub-tier (job_change event)</div>
+
+        <div class="verdict-key">top_down</div>
+        <div class="verdict-val">C1: <span class="num-blue">800–1,200 firms</span> → <span class="num-blue">3,000–5,000 contacts</span> · C2: <span class="num-green">300–500 brands</span> → <span class="num-green">600–1,500 contacts</span> · Signal-gated: <span class="num-purple">50–200/mo</span></div>
+
+        <div class="verdict-key">bottom_up</div>
+        <div class="verdict-val">Rule-based (Option A): <span class="num-blue">2,500–4,000</span> contacts · Anchor-sourced (Option B): <span class="num-green">800–1,500</span> contacts · Total reachable: <span class="num-amber">~4,000–6,500</span></div>
+
+        <div class="verdict-key">gap</div>
+        <div class="verdict-val">C1 gap: boutique studios &lt;10 employees, division-level contacts in large firms. C2 gap: VC-backed brands too new for DB, in-house designers at non-design-tagged companies. Fix: Type C named lists + job_change_events.</div>
+
+        <div class="verdict-key">c_sources</div>
+        <div class="verdict-val">Interior Design Hospitality Giants (annual, ~120 firms) · BD+C Giants 400 Hospitality (~120 firms) · Technomic Future 50 · Restaurant Business fastest-growing lists · Crunchbase VC-backed hospitality/healthcare</div>
+
+        <div class="verdict-key">est_cost</div>
+        <div class="verdict-val">Option A (rule-based core): <span class="num-blue">$30–60</span> · Option B (anchor-first): <span class="num-green">$50–150</span> + sourcing time · Option C (signal-gated): <span class="num-purple">$20–50/mo</span> · Full build: <span class="num-amber">~$150–300</span> one-time + $50/mo refresh</div>
+
+        <div class="verdict-key">recommended</div>
+        <div class="verdict-val">Run B + A simultaneously: Option B builds the high-precision LinkedIn + email tier from named anchor lists. Option A generates the broader email-only tier in parallel. Option C runs monthly as a standing signal query. Launch sequence: B first to top-tier → A fills the volume → C feeds priority lanes on refresh.</div>
+
+        <div class="verdict-key">next_step</div>
+        <div class="verdict-val">Buy domains today (critical path) → confirm senders (Bill + Charles TBD) → pull Interior Design Giants + BD+C Giants 400 → run Graph8 company/contact searches → run job_change_events query → receive client assets (landing page, copy, LinkedIn profiles) → week 2 check-in with TAM landscape + draft copy</div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /wrapper -->
+
+<footer>
+  <div class="wrapper">
+    <p>Prepared by <a href="https://graph8.com" target="_blank">graph8</a> GTM Services · RBW · rbw.com · July 2026 · Confidential</p>
+  </div>
+</footer>
+
+</body>
+</html>
